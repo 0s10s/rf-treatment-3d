@@ -28,6 +28,10 @@ const NAV: [string, string][] = [
 // Small building blocks
 // ---------------------------------------------------------------------------
 
+// Keep number runs ("100,000–500,000", "2 × 20", "45 V") in left-to-right order inside Arabic text.
+const NUM_RE = /\d[\d,.\u2013\u2014\u2212\-\u00a0 ×]*\d|\d/g;
+const iso = (s: string) => s.replace(NUM_RE, (m) => `\u2066${m}\u2069`);
+
 function En({ children }: { children: ReactNode }) {
   return (
     <span className="en" dir="ltr" lang="en">
@@ -43,7 +47,7 @@ function Pair({ en, ar }: Bi) {
         {en}
       </p>
       <p className="ar" lang="ar">
-        {ar}
+        {iso(ar)}
       </p>
     </div>
   );
@@ -75,7 +79,7 @@ function Lines({ items }: { items: (Bi & { key?: boolean; warn?: boolean })[] })
               {l.en}
             </p>
             <p className="ar" lang="ar">
-              {l.ar}
+              {iso(l.ar)}
             </p>
           </div>
         </li>
@@ -137,14 +141,14 @@ function Hero() {
       <section className="hero" id="overview">
         <div className="hero-copy">
           <p className="eyebrow">
-            {titleBlock.eyebrow.ar} · <En>{titleBlock.eyebrow.en}</En>
+            {iso(titleBlock.eyebrow.ar)} · <En>{titleBlock.eyebrow.en}</En>
           </p>
-          <h1>{titleBlock.title.ar}</h1>
+          <h1>{iso(titleBlock.title.ar)}</h1>
           <p className="hero-en" dir="ltr" lang="en">
             {titleBlock.title.en}
           </p>
           <p className="hero-sub">
-            {titleBlock.subtitle.ar} — <En>{titleBlock.subtitle.en}</En>
+            {iso(titleBlock.subtitle.ar)} — <En>{titleBlock.subtitle.en}</En>
           </p>
           <div className="lead-card">
             <Pair {...titleBlock.lead} />
@@ -190,7 +194,7 @@ function Hero() {
         {introFacts.map((f) => (
           <div className="fact" key={f.value}>
             <b dir="ltr">{f.value}</b>
-            <span>{f.ar}</span>
+            <span>{iso(f.ar)}</span>
             <small dir="ltr" lang="en">
               {f.en}
             </small>
@@ -229,7 +233,7 @@ function RfaSection() {
             <div className="chips">
               {rfa.sideEffects.items.map((s) => (
                 <span className="chip chip-warn" key={s.en}>
-                  {s.ar} <En>{s.en}</En>
+                  {iso(s.ar)} <En>{s.en}</En>
                 </span>
               ))}
             </div>
@@ -261,9 +265,9 @@ function RfaSection() {
             <Slider label="زمن التطبيق" unit="s" value={time} min={0} max={120} step={5} onChange={setTime} tone="teal" />
           </div>
           <div className="status-row">
-            <span className={`status ${danger ? 'st-bad' : 'st-ok'}`}>{danger ? '⚠ أكثر من 80° — خطر' : '✓ الحرارة ضمن الحد الآمن'}</span>
-            <span className={`status ${curOk ? 'st-ok' : 'st-mid'}`}>{curOk ? '✓ التيار المستهدف 200 mA' : `التيار أقل من الهدف (${cur}/200 mA)`}</span>
-            <span className={`status ${timeOk ? 'st-ok' : 'st-mid'}`}>{timeOk ? '✓ أقصى نمو عند 90 ث' : 'منطقة التأثير ما زالت تنمو'}</span>
+            <span className={`status ${danger ? 'st-bad' : 'st-ok'}`}>{iso(danger ? '⚠ أكثر من 80° — خطر' : '✓ الحرارة ضمن الحد الآمن')}</span>
+            <span className={`status ${curOk ? 'st-ok' : 'st-mid'}`}>{iso(curOk ? '✓ التيار المستهدف 200 mA' : `التيار أقل من الهدف (${cur}/200 mA)`)}</span>
+            <span className={`status ${timeOk ? 'st-ok' : 'st-mid'}`}>{iso(timeOk ? '✓ أقصى نمو عند 90 ث' : 'منطقة التأثير ما زالت تنمو')}</span>
           </div>
           <div className="meter">
             <span>حجم منطقة التأثير</span>
@@ -354,7 +358,7 @@ function PrfSection() {
 
           <div className="wave-card">
             <div className="wave-head">
-              <b>{mode === 'prf' ? 'النمط النبضي: 2 هرتز × 20 ملي ثانية' : 'النمط المستمر (RFA)'}</b>
+              <b>{iso(mode === 'prf' ? 'النمط النبضي: 2 هرتز × 20 ملي ثانية' : 'النمط المستمر (RFA)')}</b>
               <En>{mode === 'prf' ? '20 ms burst · 480 ms quiet · twice per second' : 'continuous current'}</En>
             </div>
             <Waveform mode={mode} />
@@ -407,7 +411,7 @@ function TechniqueSection() {
                       {s.en}
                     </span>
                     <span className="ar" lang="ar">
-                      {s.ar}
+                      {iso(s.ar)}
                     </span>
                   </span>
                 </button>
@@ -430,7 +434,7 @@ function TechniqueSection() {
               <TechniqueScene step={step} impedanceOk={ok} />
             </LazyStage>
             <div className="hud hud-top">
-              <span className="tag tag-ok">الخطوة {step + 1} / 4</span>
+              <span className="tag tag-ok">{iso(`الخطوة ${step + 1} / 4`)}</span>
               <span className="tag">2 × 20 ms</span>
               {step === 3 && <span className="tag tag-cool">45 V · دقيقتان</span>}
             </div>
@@ -447,7 +451,7 @@ function TechniqueSection() {
               tone={ok ? 'teal' : 'red'}
             />
             <p className={`imp-msg ${ok ? 'st-ok' : 'st-bad'}`}>
-              {ok ? `✓ الممانعة ${impedance} ≤ 400 — لا حاجة لحقن` : `⚠ الممانعة ${impedance} > 400 — احقن محلولاً ملحياً طبيعياً أو مخدراً موضعياً`}
+              {iso(ok ? `✓ الممانعة ${impedance} ≤ 400 — لا حاجة لحقن` : `⚠ الممانعة ${impedance} > 400 — احقن محلولاً ملحياً طبيعياً أو مخدراً موضعياً`)}
             </p>
             <p className="hint">
               <En>If impedance is more than 400, inject normal saline or local anaesthetic solution.</En>
@@ -482,7 +486,7 @@ function PhasesSection() {
         {cards.map((c, i) => (
           <button key={c.n} className={`phase-card tone-${c.tone} ${active === i ? 'on' : ''}`} onClick={() => setActive(i)} aria-pressed={active === i}>
             <span className="phase-no">{c.n}</span>
-            <span className="phase-title">{c.title}</span>
+            <span className="phase-title">{iso(c.title)}</span>
             {c.tag && <span className="phase-tag">{c.tag}</span>}
           </button>
         ))}
@@ -492,18 +496,18 @@ function PhasesSection() {
           <span className="phase-no">{cur.n}</span>
           <En>{cur.en}</En>
         </div>
-        <p className="ar">{cur.title}</p>
+        <p className="ar">{iso(cur.title)}</p>
         {cur.body && (
           <div className="phase-note">
             <p className="en" dir="ltr" lang="en">
               {cur.body.en}
             </p>
-            <p className="ar">{cur.body.ar}</p>
+            <p className="ar">{iso(cur.body.ar)}</p>
           </div>
         )}
         {active === 2 && (
           <div className="phase-note">
-            <p className="ar">التأثير العلاجي موجود لكن مدته أقصر من الاستئصال بالترددات الراديوية (RFA).</p>
+            <p className="ar">{iso('التأثير العلاجي موجود لكن مدته أقصر من الاستئصال بالترددات الراديوية (RFA).')}</p>
           </div>
         )}
         {active === 3 && (
@@ -535,7 +539,7 @@ function IndicationsSection() {
                 <button className={`ind ${sel === ind.id ? 'on' : ''}`} onClick={() => setSel(ind.id)} aria-pressed={sel === ind.id}>
                   <span className="ind-no">{ind.n}</span>
                   <span className="ind-name">
-                    {ind.short.ar}
+                    {iso(ind.short.ar)}
                     <En>{ind.short.en}</En>
                   </span>
                   <span className={`ev ev-${ind.evidence}`}>{evidenceLabels[ind.evidence].ar}</span>
@@ -546,12 +550,12 @@ function IndicationsSection() {
         </div>
         <div className="stage-col">
           <div className="stage-wrap stage-tall">
-            <LazyStage camera={[0.9, 1.15, 3.6]} fov={40}>
+            <LazyStage camera={[0.75, 1.12, 3.05]} fov={40}>
               <BodyScene selected={sel} onSelect={setSel} />
             </LazyStage>
             <div className="hud hud-top">
               <span className="tag tag-ok">
-                {current.n} · {current.short.ar}
+                {iso(`${current.n} · ${current.short.ar}`)}
               </span>
             </div>
           </div>
@@ -561,7 +565,7 @@ function IndicationsSection() {
         <div className="ind-detail-head">
           <span className="ind-no">{current.n}</span>
           <div>
-            <h3>{current.short.ar}</h3>
+            <h3>{iso(current.short.ar)}</h3>
             <En>{current.short.en}</En>
           </div>
           <div className="ind-tags">
@@ -573,7 +577,7 @@ function IndicationsSection() {
           <p className="en" dir="ltr" lang="en">
             {current.en}
           </p>
-          <p className="ar">{current.ar}</p>
+          <p className="ar">{iso(current.ar)}</p>
         </div>
       </div>
     </section>
@@ -646,7 +650,7 @@ function QuizSection() {
           <p className="en q-en" dir="ltr" lang="en">
             {q.q.en}
           </p>
-          <h3 className="q-ar">{q.q.ar}</h3>
+          <h3 className="q-ar">{iso(q.q.ar)}</h3>
           <div className="options">
             {q.options.map((o, i) => {
               let cls = 'opt';
@@ -659,7 +663,7 @@ function QuizSection() {
                 <button key={i} className={cls} onClick={() => pick(i)} disabled={picked !== null}>
                   <span className="opt-key">{['أ', 'ب', 'ج', 'د'][i]}</span>
                   <span className="opt-text">
-                    <span className="ar">{o.ar}</span>
+                    <span className="ar">{iso(o.ar)}</span>
                     <En>{o.en}</En>
                   </span>
                 </button>
@@ -672,7 +676,7 @@ function QuizSection() {
               <p className="en" dir="ltr" lang="en">
                 {q.explain.en}
               </p>
-              <p className="ar">{q.explain.ar}</p>
+              <p className="ar">{iso(q.explain.ar)}</p>
               <button className="btn" onClick={next}>
                 {idx + 1 >= total ? 'اعرض النتيجة' : 'السؤال التالي ←'}
               </button>
