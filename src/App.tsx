@@ -29,7 +29,7 @@ const NAV: [string, string][] = [
 // ---------------------------------------------------------------------------
 
 // Keep number runs ("100,000–500,000", "2 × 20", "45 V") in left-to-right order inside Arabic text.
-const NUM_RE = /\d[\d,.\u2013\u2014\u2212\-\u00a0 ×]*\d|\d/g;
+const NUM_RE = /\d[\d,.\u2013\u2014\u2212\-\u00a0 ×]*\d[A-Za-z]*|\d[A-Za-z]*/g;
 const iso = (s: string) => s.replace(NUM_RE, (m) => `\u2066${m}\u2069`);
 
 function En({ children }: { children: ReactNode }) {
@@ -550,7 +550,7 @@ function IndicationsSection() {
         </div>
         <div className="stage-col">
           <div className="stage-wrap stage-tall">
-            <LazyStage camera={[0.75, 1.12, 3.05]} fov={40}>
+            <LazyStage camera={[0.8, 1.15, 3.45]} fov={40}>
               <BodyScene selected={sel} onSelect={setSel} />
             </LazyStage>
             <div className="hud hud-top">
